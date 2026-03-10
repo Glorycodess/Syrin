@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "795656595917",
+    "project_id": "syrin-6aac6",
+    "storage_bucket": "syrin-6aac6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:795656595917:android:69d7a28df92fd8b4747c84",
+        "android_client_info": {
+          "package_name": "com.paula.syrin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWA9ksVPiRUk71BX7t8XYTrYgtcxqay8Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

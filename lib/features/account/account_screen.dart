@@ -1,7 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../features/auth/presentation/welcome_page.dart';
 import '../../state/theme_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -17,6 +19,7 @@ class AccountScreen extends ConsumerStatefulWidget {
 class _AccountScreenState extends ConsumerState<AccountScreen> {
   PermissionStatus? _cameraStatus;
   PermissionStatus? _photosStatus;
+  bool _loggingOut = false;
 
   @override
   void initState() {
@@ -43,11 +46,77 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     return s.toString();
   }
 
+  Future<void> _logout() async {
+    if (_loggingOut) return;
+
+    final shouldLogout = await showDialog<bool>(
+          context: context,
+          builder: (context) {
+            final isDark = Theme.of(context).brightness == Brightness.dark;
+
+            return AlertDialog(
+              backgroundColor:
+                  isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: const Text(
+                'Log out',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              content: const Text(
+                'Are you sure you want to log out of Syrin?',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('Cancel'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: Text(
+                    'Log out',
+                    style: TextStyle(
+                      color: Colors.red.shade500,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ) ??
+        false;
+
+    if (!shouldLogout) return;
+
+    setState(() => _loggingOut = true);
+
+    try {
+      await FirebaseAuth.instance.signOut();
+
+      if (!mounted) return;
+
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const WelcomePage()),
+        (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _loggingOut = false);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not log out: $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider);
     final themeNotifier = ref.read(themeModeProvider.notifier);
     final accent = AppTheme.accent;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
@@ -66,7 +135,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     height: 56,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: accent.withOpacity(0.12),
+                      color: accent.withValues(alpha: 0.12),
                     ),
                     child: Icon(
                       Icons.person,
@@ -184,6 +253,25 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 20),
+            OutlinedButton(
+              onPressed: _loggingOut ? null : _logout,
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                side: BorderSide(color: Colors.red.shade300),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+              ),
+              child: Text(
+                _loggingOut ? 'Logging out…' : 'Log out',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.red.shade500,
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -192,6 +280,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
   Widget _themeRow(String label, bool selected, VoidCallback onTap) {
     final accent = AppTheme.accent;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
@@ -243,4 +332,3 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     );
   }
 }
-

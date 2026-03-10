@@ -1,16 +1,24 @@
 import 'dart:ui';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'features/auth/presentation/welcome_page.dart';
 import 'features/history/history_screen.dart';
 import 'features/scan/scan_screen.dart';
+import 'firebase_options.dart';
 import 'state/theme_provider.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -19,6 +27,7 @@ void main() {
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
+
   runApp(const ProviderScope(child: SyrinApp()));
 }
 
@@ -28,29 +37,32 @@ class SyrinApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
+
     return MaterialApp(
       title: 'Syrin',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: mode,
-      home: const _RootScaffold(),
+      home: const WelcomePage(),
     );
   }
 }
 
-class _RootScaffold extends StatefulWidget {
-  const _RootScaffold();
+class RootScaffold extends StatefulWidget {
+  const RootScaffold({super.key});
 
   @override
-  State<_RootScaffold> createState() => _RootScaffoldState();
+  State<RootScaffold> createState() => _RootScaffoldState();
 }
 
-class _RootScaffoldState extends State<_RootScaffold> {
+class _RootScaffoldState extends State<RootScaffold> {
   int _index = 0;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final pages = [
       const ScanScreen(),
       const HistoryScreen(),
@@ -71,14 +83,15 @@ class _RootScaffoldState extends State<_RootScaffold> {
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.85),
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.10)
+                      : Colors.white.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(28),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.06),
+                      color: Colors.black.withValues(alpha: 0.06),
                       blurRadius: 18,
                       offset: const Offset(0, 8),
                     ),
@@ -126,6 +139,7 @@ class _TabItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = selected ? AppTheme.accent : Colors.grey.shade600;
+
     return InkWell(
       borderRadius: BorderRadius.circular(22),
       onTap: onTap,
@@ -134,7 +148,7 @@ class _TabItem extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: selected
-              ? AppTheme.accent.withOpacity(0.12)
+              ? AppTheme.accent.withValues(alpha: 0.12)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(22),
         ),
@@ -160,4 +174,3 @@ class _TabItem extends StatelessWidget {
     );
   }
 }
-

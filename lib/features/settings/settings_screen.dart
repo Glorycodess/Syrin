@@ -25,12 +25,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _loadStatuses() async {
     final camera = await Permission.camera.status;
     final photos = await Permission.photos.status;
-    if (mounted) {
-      setState(() {
-        _cameraStatus = camera;
-        _photosStatus = photos;
-      });
-    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _cameraStatus = camera;
+      _photosStatus = photos;
+    });
   }
 
   String _labelFor(PermissionStatus? status) {
@@ -45,6 +46,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = AppTheme.accent;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
@@ -79,12 +82,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
               PrimaryButton(
                 label: 'Open iOS Settings',
-                onPressed: () {
-                  openAppSettings();
-                },
+                onPressed: openAppSettings,
               ),
               const Spacer(),
               Text(
@@ -92,10 +93,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.grey.shade600,
+                  color: isDark
+                      ? AppTheme.textSecondaryDark
+                      : AppTheme.textSecondaryLight,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 'Syrin',
                 textAlign: TextAlign.center,
@@ -106,6 +109,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   letterSpacing: 0.3,
                 ),
               ),
+              const SizedBox(height: 8),
             ],
           ),
         ),
@@ -125,6 +129,8 @@ class _PermissionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -140,11 +146,12 @@ class _PermissionRow extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w500,
-            color: Colors.grey.shade800,
+            color: isDark
+                ? AppTheme.textSecondaryDark
+                : AppTheme.textSecondaryLight,
           ),
         ),
       ],
     );
   }
 }
-
